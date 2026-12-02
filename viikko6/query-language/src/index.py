@@ -1,6 +1,7 @@
 from statistics import Statistics
 from player_reader import PlayerReader
 from query_builder import QueryBuilder
+from query_parser import parse
 
 def main():
     url = "https://studies.cs.helsinki.fi/nhlstats/2024-25/players.txt"
@@ -11,16 +12,7 @@ def main():
     print(len(stats.matches(query.build())))
     print(len(stats.matches(query.plays_in("NYR").build())))
 
-    matcher = (
-    query
-    .one_of(
-        query.plays_in("PHI")
-            .has_at_least(10, "assists")
-            .has_fewer_than(10, "goals"),
-        query.plays_in("EDM")
-            .has_at_least(50, "points")
-            ).build())
-
+    matcher = parse("team = NYR and goals >= 10 and goals < 20")
 
     for player in stats.matches(matcher):
         print(player)

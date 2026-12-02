@@ -1,4 +1,4 @@
-from matchers import All, And, PlaysIn, HasAtLeast, HasFewerThan, Or
+from matchers import All, And, Not, PlaysIn, HasAtLeast, HasFewerThan, Or
 
 
 class QueryBuilder:
@@ -17,9 +17,16 @@ class QueryBuilder:
     def has_fewer_than(self, value, attr):
         return self._add(HasFewerThan(value, attr))
 
+    def all_of(self, *builders):
+        matchers = [builder.build() for builder in builders]
+        return self._add(And(*matchers))
+
     def one_of(self, *builders):
         matchers = [builder.build() for builder in builders]
         return self._add(Or(*matchers))
+
+    def negate(self):
+        return QueryBuilder(Not(self._matcher))
 
     def build(self):
         return self._matcher
