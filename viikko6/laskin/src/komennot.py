@@ -2,6 +2,17 @@ class Komento:
     def __init__(self, sovelluslogiikka, lue_syote):
         self._sovelluslogiikka = sovelluslogiikka
         self._lue_syote = lue_syote
+        self._edellinen_arvo = 0
+
+    def suorita(self):
+        self._edellinen_arvo = self._sovelluslogiikka.arvo()
+        self._laske()
+
+    def kumoa(self):
+        self._sovelluslogiikka.aseta_arvo(self._edellinen_arvo)
+
+    def _laske(self):
+        raise NotImplementedError
 
     def _operandi(self):
         try:
@@ -11,20 +22,15 @@ class Komento:
 
 
 class Summa(Komento):
-    def suorita(self):
+    def _laske(self):
         self._sovelluslogiikka.plus(self._operandi())
 
 
 class Erotus(Komento):
-    def suorita(self):
+    def _laske(self):
         self._sovelluslogiikka.miinus(self._operandi())
 
 
 class Nollaus(Komento):
-    def suorita(self):
+    def _laske(self):
         self._sovelluslogiikka.nollaa()
-
-
-class Kumoa(Komento):
-    def suorita(self):
-        pass

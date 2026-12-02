@@ -1,6 +1,6 @@
 from enum import Enum
 from tkinter import ttk, constants, StringVar
-from komennot import Summa, Erotus, Nollaus, Kumoa
+from komennot import Summa, Erotus, Nollaus
 
 
 class Komento(Enum):
@@ -14,11 +14,11 @@ class Kayttoliittyma:
     def __init__(self, sovelluslogiikka, root):
         self._sovelluslogiikka = sovelluslogiikka
         self._root = root
+        self._historia = []
         self._komennot = {
-            Komento.SUMMA: Summa(sovelluslogiikka, self._lue_syote),
-            Komento.EROTUS: Erotus(sovelluslogiikka, self._lue_syote),
-            Komento.NOLLAUS: Nollaus(sovelluslogiikka, self._lue_syote),
-            Komento.KUMOA: Kumoa(sovelluslogiikka, self._lue_syote)
+            Komento.SUMMA: Summa,
+            Komento.EROTUS: Erotus,
+            Komento.NOLLAUS: Nollaus
         }
 
     def kaynnista(self):
@@ -65,13 +65,28 @@ class Kayttoliittyma:
         return self._syote_kentta.get()
 
     def _suorita_komento(self, komento):
-        self._komennot[komento].suorita()
-        self._kumoa_painike["state"] = constants.NORMAL
-
-        if self._sovelluslogiikka.arvo() == 0:
-            self._nollaus_painike["state"] = constants.DISABLED
+        if komento == Komento.KUMOA:
+            self._kumoa_edellinen()
         else:
-            self._nollaus_painike["state"] = constants.NORMAL
+            komento_olio = self._komennot[komento](
+                self._sovelluslogiikka, self._lue_syote
+            )
+            komento_olio.suorita()
+            self._historia.append(komento_olio)
 
+        self._paivita_nakyma()
+
+    def _kumoa_edellinen(self):
+        if self._historia:
+            self._historia.pop().kumoa()
+
+    def _paivita_nakyma(self):
+        self._kumoa_painike["state"] = (
+            constants.NORMAL if self._historia else constants.DISABLED
+        )
+        self._nollaus_painike["state"] = (
+            constants.DISABLED if self._sovelluslogiikka.arvo() == 0
+            else constants.NORMAL
+        )
         self._syote_kentta.delete(0, constants.END)
         self._arvo_var.set(self._sovelluslogiikka.arvo())
