@@ -15,6 +15,7 @@ PELIMUODOT = {
     "parempi_tekoaly": ("c", "Parannettu tekoäly"),
 }
 SIIRROT = {"k": "Kivi", "p": "Paperi", "s": "Sakset"}
+VOITTOJEN_RAJA = 5
 PELIT = {}
 
 
@@ -44,6 +45,8 @@ def uusi_peli():
         "peli": peli,
         "tuomari": Tuomari(),
         "kierrokset": [],
+        "paattynyt": False,
+        "voittaja": None,
     }
     session["peli_id"] = peli_id
     return redirect(url_for("index"))
@@ -54,6 +57,10 @@ def siirto():
     peli = PELIT.get(session.get("peli_id"))
     if peli is None:
         flash("Aloita ensin uusi peli.")
+        return redirect(url_for("index"))
+
+    if peli["paattynyt"]:
+        flash("Peli on jo päättynyt. Aloita uusi peli.")
         return redirect(url_for("index"))
 
     ekan_siirto = request.form.get("ekan_siirto", "")
@@ -89,6 +96,15 @@ def siirto():
             "tulos": tulos,
         },
     )
+    if tuomari.ekan_pisteet >= VOITTOJEN_RAJA:
+        peli["paattynyt"] = True
+        peli["voittaja"] = "Pelaaja 1"
+    elif tuomari.tokan_pisteet >= VOITTOJEN_RAJA:
+        peli["paattynyt"] = True
+        peli["voittaja"] = (
+            "Pelaaja 2" if peli["pelimuoto"] == "ihminen" else "Tietokone"
+        )
+
     return redirect(url_for("index"))
 
 

@@ -41,6 +41,7 @@
     th { color: #64716a; font-size: .8rem; font-weight: 650; }
     td:last-child, th:last-child { text-align: right; }
     .notice { margin: 0 0 16px; padding: 12px 14px; border-radius: 10px; background: #fff2d6; color: #674d12; }
+    .game-over { margin: 0 0 20px; padding: 14px; border-radius: 10px; background: #e4f2e7; color: #245138; font-weight: 700; }
     .end-game { margin-top: 18px; }
     .end-game button { border: 1px solid #d5ddd5; background: white; color: #43534a; }
     .end-game button:hover { background: #f3f6f1; }
@@ -91,29 +92,33 @@
           <div class="score"><strong>{{ peli.tuomari.tokan_pisteet }}</strong><span>{{ "Pelaaja 2" if peli.pelimuoto == "ihminen" else "Tietokone" }}</span></div>
         </div>
 
-        <form action="{{ url_for('siirto') }}" method="post">
-          <div class="moves">
-            <div>
-              <label for="ekan_siirto">Pelaaja 1</label>
-              <select id="ekan_siirto" name="ekan_siirto" required>
-                {% for tunniste, nimi in siirrot.items() %}
-                  <option value="{{ tunniste }}">{{ nimi }}</option>
-                {% endfor %}
-              </select>
-            </div>
-            {% if peli.pelimuoto == "ihminen" %}
+        {% if peli.paattynyt %}
+          <p class="game-over" role="status">Peli päättyi. {{ peli.voittaja }} voitti.</p>
+        {% else %}
+          <form action="{{ url_for('siirto') }}" method="post">
+            <div class="moves">
               <div>
-                <label for="tokan_siirto">Pelaaja 2</label>
-                <select id="tokan_siirto" name="tokan_siirto" required>
+                <label for="ekan_siirto">Pelaaja 1</label>
+                <select id="ekan_siirto" name="ekan_siirto" required>
                   {% for tunniste, nimi in siirrot.items() %}
                     <option value="{{ tunniste }}">{{ nimi }}</option>
                   {% endfor %}
                 </select>
               </div>
-            {% endif %}
-          </div>
-          <button type="submit">Tee siirto</button>
-        </form>
+              {% if peli.pelimuoto == "ihminen" %}
+                <div>
+                  <label for="tokan_siirto">Pelaaja 2</label>
+                  <select id="tokan_siirto" name="tokan_siirto" required>
+                    {% for tunniste, nimi in siirrot.items() %}
+                      <option value="{{ tunniste }}">{{ nimi }}</option>
+                    {% endfor %}
+                  </select>
+                </div>
+              {% endif %}
+            </div>
+            <button type="submit">Tee siirto</button>
+          </form>
+        {% endif %}
 
         {% if peli.kierrokset %}
           <div class="history">
