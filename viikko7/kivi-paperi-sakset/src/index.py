@@ -30,6 +30,18 @@ def index():
     )
 
 
+def _luo_pelin_tila(pelimuoto):
+    return {
+        "pelimuoto": pelimuoto,
+        "nimi": PELIMUODOT[pelimuoto][1],
+        "peli": luo_peli(PELIMUODOT[pelimuoto][0]),
+        "tuomari": Tuomari(),
+        "kierrokset": [],
+        "paattynyt": False,
+        "voittaja": None,
+    }
+
+
 @app.post("/uusi-peli")
 def uusi_peli():
     pelimuoto = request.form.get("pelimuoto")
@@ -37,17 +49,8 @@ def uusi_peli():
         flash("Valitse jokin tarjolla olevista pelimuodoista.")
         return redirect(url_for("index"))
 
-    peli = luo_peli(PELIMUODOT[pelimuoto][0])
     peli_id = str(uuid4())
-    PELIT[peli_id] = {
-        "pelimuoto": pelimuoto,
-        "nimi": PELIMUODOT[pelimuoto][1],
-        "peli": peli,
-        "tuomari": Tuomari(),
-        "kierrokset": [],
-        "paattynyt": False,
-        "voittaja": None,
-    }
+    PELIT[peli_id] = _luo_pelin_tila(pelimuoto)
     session["peli_id"] = peli_id
     return redirect(url_for("index"))
 
@@ -105,6 +108,18 @@ def siirto():
             "Pelaaja 2" if peli["pelimuoto"] == "ihminen" else "Tietokone"
         )
 
+    return redirect(url_for("index"))
+
+
+@app.post("/nollaa")
+def nollaa():
+    peli_id = session.get("peli_id")
+    peli = PELIT.get(peli_id)
+    if peli is None:
+        flash("Aloita ensin uusi peli.")
+        return redirect(url_for("index"))
+
+    PELIT[peli_id] = _luo_pelin_tila(peli["pelimuoto"])
     return redirect(url_for("index"))
 
 

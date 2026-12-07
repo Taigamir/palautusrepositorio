@@ -133,6 +133,9 @@
             </table>
           </div>
         {% endif %}
+        <form action="{{ url_for('nollaa') }}" method="post" class="end-game">
+          <button type="submit">Nollaa matsi</button>
+        </form>
         <form action="{{ url_for('lopeta') }}" method="post" class="end-game">
           <button type="submit">Lopeta peli</button>
         </form>
