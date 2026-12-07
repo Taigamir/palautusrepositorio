@@ -15,7 +15,7 @@ PELIMUODOT = {
     "parempi_tekoaly": ("c", "Parannettu tekoäly"),
 }
 SIIRROT = {"k": "Kivi", "p": "Paperi", "s": "Sakset"}
-VOITTOJEN_RAJA = 5
+VOITTOJEN_RAJA = 3
 PELIT = {}
 
 
@@ -99,10 +99,10 @@ def siirto():
             "tulos": tulos,
         },
     )
-    if tuomari.ekan_pisteet >= VOITTOJEN_RAJA:
+    if tuomari.ekan_pisteet >= VOITTOJEN_RAJA and tuomari.ekan_pisteet - 2 >= tuomari.tokan_pisteet:
         peli["paattynyt"] = True
         peli["voittaja"] = "Pelaaja 1"
-    elif tuomari.tokan_pisteet >= VOITTOJEN_RAJA:
+    elif tuomari.tokan_pisteet >= VOITTOJEN_RAJA and tuomari.tokan_pisteet - 2 >= tuomari.ekan_pisteet:
         peli["paattynyt"] = True
         peli["voittaja"] = (
             "Pelaaja 2" if peli["pelimuoto"] == "ihminen" else "Tietokone"
