@@ -35,19 +35,38 @@ Player Versus Player Keeps Score And Shows Round
     Should Contain    ${round}    Sakset
     Should Contain    ${round}    Pelaaja 1 voitti
 
-    ${player_one_score}=    Set Variable    1
-    FOR    ${index}    IN RANGE    4
+    ${round_count}=    Set Variable    1
+    FOR    ${opponent_move}    IN    p    s    p    s
         Select From List By Value    id=ekan_siirto    k
-        Select From List By Value    id=tokan_siirto    s
+        Select From List By Value    id=tokan_siirto    ${opponent_move}
         Click Element    css=form[action="/siirto"] button
-        ${player_one_score}=    Evaluate    ${player_one_score} + 1
-        Wait For Score    css=.score:nth-child(1) strong    ${player_one_score}
+        ${round_count}=    Evaluate    ${round_count} + 1
+        Wait For Round Count    ${round_count}
     END
 
     ${player_one_score}=    Get Text    css=.score:nth-child(1) strong
+    ${player_two_score}=    Get Text    css=.score:nth-child(3) strong
+    ${game_over_count}=    Get Element Count    css=.game-over
+    ${move_form_count}=    Get Element Count    css=form[action="/siirto"]
+    Should Be Equal As Integers    ${player_one_score}    3
+    Should Be Equal As Integers    ${player_two_score}    2
+    Should Be Equal As Integers    ${game_over_count}    0
+    Should Be Equal As Integers    ${move_form_count}    1
+
+    FOR    ${opponent_move}    IN    p    s    s
+        Select From List By Value    id=ekan_siirto    k
+        Select From List By Value    id=tokan_siirto    ${opponent_move}
+        Click Element    css=form[action="/siirto"] button
+        ${round_count}=    Evaluate    ${round_count} + 1
+        Wait For Round Count    ${round_count}
+    END
+
+    ${player_one_score}=    Get Text    css=.score:nth-child(1) strong
+    ${player_two_score}=    Get Text    css=.score:nth-child(3) strong
     ${game_over}=    Get Text    css=.game-over
     ${move_form_count}=    Get Element Count    css=form[action="/siirto"]
     Should Be Equal As Integers    ${player_one_score}    5
+    Should Be Equal As Integers    ${player_two_score}    3
     Should Be Equal    ${game_over}    Peli päättyi. Pelaaja 1 voitti.
     Should Be Equal As Integers    ${move_form_count}    0
 
@@ -106,13 +125,13 @@ Simple AI Plays In The Browser
     ${round}=    Get Text    css=tbody tr
     Should Contain    ${round}    Paperi
 
-Simple AI Ends The Game After Five Wins
+Simple AI Ends The Game After Three Wins With A Two-Point Lead
     Select From List By Value    id=pelimuoto    tekoaly
     Click Element    css=form[action="/uusi-peli"] button
     Wait Until Page Contains Element    id=ekan_siirto    timeout=5s
     ${computer_score}=    Set Variable    0
 
-    FOR    ${move}    IN    k    p    s    k    p
+    FOR    ${move}    IN    k    p    s
         Select From List By Value    id=ekan_siirto    ${move}
         Click Element    css=form[action="/siirto"] button
         ${computer_score}=    Evaluate    ${computer_score} + 1
@@ -122,7 +141,7 @@ Simple AI Ends The Game After Five Wins
     ${final_score}=    Get Text    css=.score:nth-child(3) strong
     ${game_over}=    Get Text    css=.game-over
     ${move_form_count}=    Get Element Count    css=form[action="/siirto"]
-    Should Be Equal As Integers    ${final_score}    5
+    Should Be Equal As Integers    ${final_score}    3
     Should Be Equal    ${game_over}    Peli päättyi. Tietokone voitti.
     Should Be Equal As Integers    ${move_form_count}    0
 
@@ -177,3 +196,16 @@ Wait For Score
     ...    Element Text Should Be
     ...    ${locator}
     ...    ${score}
+
+Wait For Round Count
+    [Arguments]    ${expected_count}
+    Wait Until Keyword Succeeds
+    ...    5 sec
+    ...    100 ms
+    ...    Round Count Should Be
+    ...    ${expected_count}
+
+Round Count Should Be
+    [Arguments]    ${expected_count}
+    ${actual_count}=    Get Element Count    css=tbody tr
+    Should Be Equal As Integers    ${actual_count}    ${expected_count}
